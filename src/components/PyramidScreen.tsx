@@ -40,7 +40,8 @@ export function PyramidScreen({
   const [showSendsOnly, setShowSendsOnly] = useState(true);
   const [timeRange, setTimeRange] = useState<[number, number]>([0, 100]);
   const [selectedClimb, setSelectedClimb] = useState<ClimbRecord | null>(null);
-  // The grade row the open climb was tapped in, so the detail can swipe through it.
+  // What the open climb was tapped in (its grade row, or the timeline), so the
+  // detail can swipe through it.
   const [selectedRow, setSelectedRow] = useState<ClimbRecord[]>([]);
   const openClimb = (c: ClimbRecord, row: ClimbRecord[]) => {
     setSelectedRow(row);

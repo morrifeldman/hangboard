@@ -14,7 +14,7 @@ type Props = {
   discipline: DisciplineFilter;
   showSendsOnly: boolean;
   timeRange: [number, number];
-  /** `row` is every climb shown at the tapped climb's grade, oldest first. */
+  /** `row` is every climb on the timeline, in the order shown (oldest first). */
   onClimbClick: (c: ClimbRecord, row: ClimbRecord[]) => void;
 };
 
@@ -35,6 +35,9 @@ export function TimelineVisualization({ climbs, currentView, discipline, showSen
   }
   const sortedDates = Object.keys(climbsByDate).sort();
   const datesKey = sortedDates.join();
+  // The detail swipes through the timeline as it reads: by date, then left to
+  // right within a day, whatever the grade.
+  const inTimeOrder = sortedDates.flatMap((d) => climbsByDate[d]);
 
   // Keep the newest dates in view whenever the set of dates changes.
   useEffect(() => {
@@ -114,16 +117,11 @@ export function TimelineVisualization({ climbs, currentView, discipline, showSen
                           left: `${ci * 8}px`,
                           boxShadow: isPR ? prGlow(climb.style) : undefined,
                         }}
+                        data-testid="timeline-tile"
+                        data-grade={climb.grade}
                         data-trad={trad || undefined}
                         title={`${climb.route}${trad ? " · trad" : ""} - ${climb.grade} (${climb.style}${isPR ? ", personal record" : ""})`}
-                        onClick={() =>
-                          onClimbClick(
-                            climb,
-                            filtered
-                              .filter((c) => c.grade === climb.grade)
-                              .sort((a, b) => a.date.localeCompare(b.date)),
-                          )
-                        }
+                        onClick={() => onClimbClick(climb, inTimeOrder)}
                       >
                         {/* That day's falls, as the pyramid tile shows the route's. */}
                         {tileFailures(climb) > 1 && (

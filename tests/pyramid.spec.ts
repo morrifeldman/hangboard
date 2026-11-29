@@ -116,6 +116,36 @@ test("pyramid: the All / Sport / Trad toggle narrows the routes and stays in the
   await expect(page.getByTestId("discipline-toggle")).toHaveText("Sport");
 });
 
+test("pyramid: a climb opened from the timeline swipes through it in time order", async ({ page }) => {
+  await page.goto("/pyramid?test");
+  await page.evaluate(() =>
+    (window as unknown as { __seedSyntheticClimbs: (s?: string) => Promise<unknown> }).__seedSyntheticClimbs("default"),
+  );
+  await page.goto("/pyramid");
+  const tiles = page.getByTestId("timeline-tile");
+  await expect(tiles.first()).toBeVisible();
+  const total = await tiles.count();
+  // Tiles are in the DOM as the timeline reads: by date, then left to right.
+  const routes = (await tiles.evaluateAll((els) => els.map((el) => el.getAttribute("title") ?? ""))).map((t) =>
+    t.replace(/( · trad)? - .*$/, ""),
+  );
+  const grades = await tiles.evaluateAll((els) => els.map((el) => el.getAttribute("data-grade")));
+  // A step that changes grade, which a same-grade carousel would skip.
+  const k = grades.findIndex((g, i) => i + 1 < grades.length && grades[i + 1] !== g);
+  expect(k).toBeGreaterThanOrEqual(0);
+
+  await tiles.nth(k).click({ force: true });
+  const heading = page.getByRole("heading", { level: 3 });
+  await expect(heading).toHaveText(routes[k]);
+  // Counted against the whole timeline, not the tapped grade.
+  const nth = (i: number) => `${i}${["th", "st", "nd", "rd"][i % 100 >= 11 && i % 100 <= 13 ? 0 : i % 10] ?? "th"}`;
+  await expect(page.getByText(`(${nth(k + 1)} of ${total})`)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(heading).toHaveText(routes[k + 1]);
+  await page.keyboard.press("ArrowLeft");
+  await expect(heading).toHaveText(routes[k]);
+});
+
 test("progress: climbs alone fill the screen (a fresh Mountain Project import has no sessions)", async ({ page }) => {
   await page.goto("/?test");
   await expect(page.getByText("Log a workout or import your climbs")).toBeVisible();

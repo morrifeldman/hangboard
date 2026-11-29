@@ -11,7 +11,7 @@ import { ordinal } from "../../../lib/format";
 type Props = {
   climb: ClimbRecord | null;
   allClimbs: ClimbRecord[];
-  /** The climbs to swipe through (the tapped grade row, oldest first). */
+  /** The climbs to swipe through: the tapped grade row, or the whole timeline, oldest first. */
   siblings?: ClimbRecord[];
   /** Whose climbs these are when they're a friend's; labels their star rating. */
   climberName?: string;
@@ -233,7 +233,7 @@ function ClimbCard({ climb: tapped, allClimbs, climberName, position, onEdgeTap,
               <span className="text-sm text-gray-400">
                 · {climb.type === "boulder" ? "Boulder" : isTrad(climb) ? "Trad" : "Sport"}
               </span>
-              {/* Where this climb sits in its grade row; swipe, tap an edge or use arrow keys to move. */}
+              {/* Where this climb sits among its siblings; swipe, tap an edge or use arrow keys to move. */}
               {position && (
                 <span className="text-sm text-gray-500">
                   (<span className="font-num">{ordinal(position.index + 1)}</span> of{" "}
