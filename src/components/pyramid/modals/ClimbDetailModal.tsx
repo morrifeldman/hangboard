@@ -13,6 +13,8 @@ type Props = {
   allClimbs: ClimbRecord[];
   /** The climbs to swipe through: the tapped grade row, or the whole timeline, oldest first. */
   siblings?: ClimbRecord[];
+  /** Show "(3rd of 12)" on the card. Off for the timeline, where the count says little. */
+  showPosition?: boolean;
   /** Whose climbs these are when they're a friend's; labels their star rating. */
   climberName?: string;
   onNavigate?: (c: ClimbRecord) => void;
@@ -36,7 +38,15 @@ type Dir = -1 | 1;
  * either side of the open card, a swipe drags them in, and letting go slides
  * the whole strip so the new card arrives as its own card.
  */
-export function ClimbDetailModal({ climb, allClimbs, siblings = [], climberName, onNavigate, onClose }: Props) {
+export function ClimbDetailModal({
+  climb,
+  allClimbs,
+  siblings = [],
+  showPosition = true,
+  climberName,
+  onNavigate,
+  onClose,
+}: Props) {
   const index = climb ? siblings.findIndex((c) => c.id === climb.id) : -1;
   const canNavigate = !!onNavigate && index !== -1 && siblings.length > 1;
   const prev = canNavigate && index > 0 ? siblings[index - 1] : null;
@@ -168,7 +178,7 @@ export function ClimbDetailModal({ climb, allClimbs, siblings = [], climberName,
                     climb={slot.climb}
                     allClimbs={allClimbs}
                     climberName={climberName}
-                    position={canNavigate && slotIndex !== -1 ? { index: slotIndex, count: siblings.length } : null}
+                    position={showPosition && canNavigate && slotIndex !== -1 ? { index: slotIndex, count: siblings.length } : null}
                     onClose={onClose}
                     onEdgeTap={isCurrent && canNavigate ? go : undefined}
                   />
@@ -233,7 +243,7 @@ function ClimbCard({ climb: tapped, allClimbs, climberName, position, onEdgeTap,
               <span className="text-sm text-gray-400">
                 · {climb.type === "boulder" ? "Boulder" : isTrad(climb) ? "Trad" : "Sport"}
               </span>
-              {/* Where this climb sits among its siblings; swipe, tap an edge or use arrow keys to move. */}
+              {/* Where this climb sits in its grade row; swipe, tap an edge or use arrow keys to move. */}
               {position && (
                 <span className="text-sm text-gray-500">
                   (<span className="font-num">{ordinal(position.index + 1)}</span> of{" "}

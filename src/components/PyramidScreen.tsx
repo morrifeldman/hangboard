@@ -43,8 +43,10 @@ export function PyramidScreen({
   // What the open climb was tapped in (its grade row, or the timeline), so the
   // detail can swipe through it.
   const [selectedRow, setSelectedRow] = useState<ClimbRecord[]>([]);
-  const openClimb = (c: ClimbRecord, row: ClimbRecord[]) => {
+  const [fromTimeline, setFromTimeline] = useState(false);
+  const openClimb = (c: ClimbRecord, row: ClimbRecord[], timeline = false) => {
     setSelectedRow(row);
+    setFromTimeline(timeline);
     setSelectedClimb(c);
   };
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -183,7 +185,7 @@ export function PyramidScreen({
           discipline={discipline}
           showSendsOnly={showSendsOnly}
           timeRange={timeRange}
-          onClimbClick={openClimb}
+          onClimbClick={(c, row) => openClimb(c, row, true)}
         />
       </main>
 
@@ -195,6 +197,7 @@ export function PyramidScreen({
         climb={selectedClimb}
         allClimbs={climbs}
         siblings={selectedRow}
+        showPosition={!fromTimeline}
         climberName={friend?.name}
         onNavigate={setSelectedClimb}
         onClose={() => setSelectedClimb(null)}

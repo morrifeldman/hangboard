@@ -137,9 +137,8 @@ test("pyramid: a climb opened from the timeline swipes through it in time order"
   await tiles.nth(k).click({ force: true });
   const heading = page.getByRole("heading", { level: 3 });
   await expect(heading).toHaveText(routes[k]);
-  // Counted against the whole timeline, not the tapped grade.
-  const nth = (i: number) => `${i}${["th", "st", "nd", "rd"][i % 100 >= 11 && i % 100 <= 13 ? 0 : i % 10] ?? "th"}`;
-  await expect(page.getByText(`(${nth(k + 1)} of ${total})`)).toBeVisible();
+  // No "(3rd of 12)" on a card opened from the timeline.
+  await expect(page.getByText(` of ${total})`)).toHaveCount(0);
   await page.keyboard.press("ArrowRight");
   await expect(heading).toHaveText(routes[k + 1]);
   await page.keyboard.press("ArrowLeft");
