@@ -1,4 +1,4 @@
-import type { ClimbRecord } from "./climbs";
+import { routeStars, type ClimbRecord } from "./climbs";
 import { STYLE_PRIORITY } from "../constants/climbGrades";
 import { countToFirstSend, firstAscent } from "./climbUtils";
 
@@ -89,6 +89,11 @@ export function deduplicateForPyramid(climbs: ClimbRecord[]): PyramidClimb[] {
     const { tries, sessions: days } = countToFirstSend(sessions);
     merged.climbs = tries;
     merged.sessions = days;
+    // The route's ratings from whichever tick has them, so sorting by stars
+    // doesn't depend on which tick the tile was built from.
+    const { stars, avgStars } = routeStars(sessions);
+    if (stars !== undefined) merged.stars = stars;
+    if (avgStars !== undefined) merged.avgStars = avgStars;
     if (sent) {
       merged.date = sent.date;
       merged.id = sent.id;

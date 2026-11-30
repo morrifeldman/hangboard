@@ -1,4 +1,4 @@
-import { RefreshCw, BarChart2, Trophy, CalendarDays, Hash } from "lucide-react";
+import { RefreshCw, BarChart2, Trophy, CalendarDays, Hash, Star } from "lucide-react";
 import { IconToggle } from "../ui";
 import { BackChevronIcon } from "../icons";
 import { ToggleCaption } from "./ToggleCaption";
@@ -16,11 +16,31 @@ type Props = {
   onToggleSendsOnly: () => void;
   showSessionCounts: boolean;
   onToggleSessionCounts: () => void;
+  sortByStars: boolean;
+  onToggleSortByStars: () => void;
   discipline: DisciplineFilter;
   onDiscipline: (d: DisciplineFilter) => void;
 };
 
-export function PyramidHeader({ onRefresh, isRefreshing, onBack, showCounts, onToggleCounts, showSendsOnly, onToggleSendsOnly, showSessionCounts, onToggleSessionCounts, discipline, onDiscipline }: Props) {
+// Five toggles crowd the title on a phone: narrower toggles below 430px keep
+// "Pyramid" whole from 390px up.
+const TIGHT = "px-2 min-[430px]:px-2.5";
+
+export function PyramidHeader({
+  onRefresh,
+  isRefreshing,
+  onBack,
+  showCounts,
+  onToggleCounts,
+  showSendsOnly,
+  onToggleSendsOnly,
+  showSessionCounts,
+  onToggleSessionCounts,
+  sortByStars,
+  onToggleSortByStars,
+  discipline,
+  onDiscipline,
+}: Props) {
   const { caption, show } = useToggleCaption();
   return (
     <div className="relative bg-gray-800 px-4 py-4">
@@ -39,6 +59,7 @@ export function PyramidHeader({ onRefresh, isRefreshing, onBack, showCounts, onT
           <div className="flex items-center gap-0.5 rounded-xl bg-gray-900 p-0.5 ring-1 ring-inset ring-white/5">
             <DisciplineToggle value={discipline} onChange={onDiscipline} onCaption={show} />
             <IconToggle
+              padX={TIGHT}
               on={showSendsOnly}
               onToggle={() => {
                 show(showSendsOnly ? "+ top rope and attempts" : "Lead sends only");
@@ -50,6 +71,23 @@ export function PyramidHeader({ onRefresh, isRefreshing, onBack, showCounts, onT
               <Trophy size={16} />
             </IconToggle>
             <IconToggle
+              padX={TIGHT}
+              on={sortByStars}
+              onToggle={() => {
+                show(sortByStars ? "Sorted by date" : "Sorted by stars");
+                onToggleSortByStars();
+              }}
+              label="Sort by stars"
+              title={
+                sortByStars
+                  ? "Rows sorted by stars (yours, else the average) — tap to sort by date"
+                  : "Rows sorted by date — tap to sort by stars"
+              }
+            >
+              <Star size={16} />
+            </IconToggle>
+            <IconToggle
+              padX={TIGHT}
               on={showCounts}
               onToggle={() => {
                 show(showCounts ? "Counts hidden" : "+ counts per grade");
@@ -61,6 +99,7 @@ export function PyramidHeader({ onRefresh, isRefreshing, onBack, showCounts, onT
               <BarChart2 size={16} />
             </IconToggle>
             <IconToggle
+              padX={TIGHT}
               on={showSessionCounts}
               onToggle={() => {
                 show(showSessionCounts ? "Count climbs" : "Count sessions");

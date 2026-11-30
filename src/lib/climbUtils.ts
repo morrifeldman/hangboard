@@ -1,5 +1,5 @@
 import { SPORT_GRADES, BOULDER_GRADES, STYLE_PRIORITY } from "../constants/climbGrades";
-import type { ClimbRecord } from "./climbs";
+import { sortRating, type ClimbRecord } from "./climbs";
 import { VIEWS } from "../constants/climbGrades";
 import type { ClimbStyle, DisciplineFilter, RouteDiscipline, ViewKey } from "../constants/climbGrades";
 import { dateKeyToTime } from "./dates";
@@ -54,8 +54,26 @@ export function climbStyleLabel(c: Pick<ClimbRecord, "style" | "climbs">): strin
 /** Row entries may carry an optional `sessions` count when sourced from `deduplicateForPyramid`. */
 export type PyramidRowClimb = ClimbRecord & { sessions?: number };
 export type PyramidRow = { grade: string; climbs: PyramidRowClimb[] };
+/** How a grade row is ordered, left to right. */
+export type PyramidOrder = "date" | "stars";
 
-export function buildPyramid(filteredClimbs: ClimbRecord[], currentView: ViewKey): PyramidRow[] {
+/** Oldest first; "stars" puts the best rated (sortRating) first, ties by date, unrated last. */
+function rowOrder(order: PyramidOrder) {
+  return (a: ClimbRecord, b: ClimbRecord) => {
+    if (order === "stars") {
+      const ra = sortRating(a) ?? -1;
+      const rb = sortRating(b) ?? -1;
+      if (ra !== rb) return rb - ra;
+    }
+    return a.date.localeCompare(b.date);
+  };
+}
+
+export function buildPyramid(
+  filteredClimbs: ClimbRecord[],
+  currentView: ViewKey,
+  order: PyramidOrder = "date",
+): PyramidRow[] {
   const isBoulderer = currentView.includes("boulder");
   const grades: readonly string[] = isBoulderer ? BOULDER_GRADES : SPORT_GRADES;
 
@@ -75,7 +93,7 @@ export function buildPyramid(filteredClimbs: ClimbRecord[], currentView: ViewKey
 
   return [...gradesToShow].reverse().map((g) => ({
     grade: g,
-    climbs: pyramidData[g].slice().sort((a, b) => a.date.localeCompare(b.date)),
+    climbs: pyramidData[g].slice().sort(rowOrder(order)),
   }));
 }
 
