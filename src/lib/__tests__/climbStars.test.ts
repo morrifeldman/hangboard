@@ -33,15 +33,30 @@ describe("buildPyramid order", () => {
     tick({ id: "mine-2", date: "2024-03-01", stars: 2, avgStars: 3.9 }),
     tick({ id: "mine-3-later", date: "2024-05-01", stars: 3 }),
     tick({ id: "mine-3", date: "2024-04-01", stars: 3 }),
+    tick({ id: "mine-3-avg-2", date: "2024-07-01", stars: 3, avgStars: 2 }),
+    tick({ id: "mine-3-avg-3.6", date: "2024-08-01", stars: 3, avgStars: 3.6 }),
+    tick({ id: "avg-3", date: "2024-09-01", avgStars: 3 }),
     tick({ id: "new-unrated", date: "2024-06-01" }),
   ];
   const ids = (order?: "date" | "stars") => buildPyramid(row, "outdoor-sport", order)[0].climbs.map((c) => c.id);
 
   it("is oldest first by default", () => {
-    expect(ids()).toEqual(["old-unrated", "avg-3.4", "mine-2", "mine-3", "mine-3-later", "new-unrated"]);
+    expect(ids()).toEqual([
+      "old-unrated", "avg-3.4", "mine-2", "mine-3", "mine-3-later", "new-unrated", "mine-3-avg-2", "mine-3-avg-3.6", "avg-3",
+    ]);
   });
-  it("by stars: best first, yours over the average, ties and unrated by date", () => {
-    expect(ids("stars")).toEqual(["avg-3.4", "mine-3", "mine-3-later", "mine-2", "old-unrated", "new-unrated"]);
+  it("by stars: best first, yours over the average; ties by the average, then date; unrated last", () => {
+    expect(ids("stars")).toEqual([
+      "avg-3.4",
+      "mine-3-avg-3.6",
+      "avg-3",
+      "mine-3-avg-2",
+      "mine-3", // no average: date breaks the tie
+      "mine-3-later",
+      "mine-2",
+      "old-unrated",
+      "new-unrated",
+    ]);
   });
   it("a pyramid tile carries its route's rating from any of its ticks", () => {
     const [tile] = deduplicateForPyramid([

@@ -1,5 +1,5 @@
 import { SPORT_GRADES, BOULDER_GRADES, STYLE_PRIORITY } from "../constants/climbGrades";
-import { sortRating, type ClimbRecord } from "./climbs";
+import { sortRating, validStars, type ClimbRecord } from "./climbs";
 import { VIEWS } from "../constants/climbGrades";
 import type { ClimbStyle, DisciplineFilter, RouteDiscipline, ViewKey } from "../constants/climbGrades";
 import { dateKeyToTime } from "./dates";
@@ -57,13 +57,19 @@ export type PyramidRow = { grade: string; climbs: PyramidRowClimb[] };
 /** How a grade row is ordered, left to right. */
 export type PyramidOrder = "date" | "stars";
 
-/** Oldest first; "stars" puts the best rated (sortRating) first, ties by date, unrated last. */
+/**
+ * Oldest first. "stars" puts the best rated (sortRating) first, with unrated
+ * routes last. Your ratings are whole stars and tie often, so ties go to
+ * Mountain Project's average, then the date.
+ */
 function rowOrder(order: PyramidOrder) {
   return (a: ClimbRecord, b: ClimbRecord) => {
     if (order === "stars") {
-      const ra = sortRating(a) ?? -1;
-      const rb = sortRating(b) ?? -1;
-      if (ra !== rb) return rb - ra;
+      for (const rate of [sortRating, (c: ClimbRecord) => validStars(c.avgStars)]) {
+        const ra = rate(a) ?? -1;
+        const rb = rate(b) ?? -1;
+        if (ra !== rb) return rb - ra;
+      }
     }
     return a.date.localeCompare(b.date);
   };
