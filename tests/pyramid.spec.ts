@@ -85,8 +85,9 @@ test("pyramid: the All / Sport / Trad toggle narrows the routes and stays in the
   await page.goto("/pyramid");
   const count = page.getByTestId("pyramid-count");
   await expect(count).toContainText("Outdoor routes");
+  // The count reads 0 until the seeded climbs have loaded.
+  await expect(count.locator("span")).not.toHaveText("0");
   const all = Number((await count.locator("span").textContent()) ?? "0");
-  expect(all).toBeGreaterThan(0);
   await expect(page.getByText("Trad", { exact: true }).last()).toBeVisible(); // legend key
 
   // One header button cycles All → Sport → Trad → All.

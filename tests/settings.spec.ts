@@ -46,3 +46,62 @@ test("settings: a backup downloads", async ({ page }) => {
   await page.getByTestId("settings-backup").click();
   expect((await download).suggestedFilename()).toMatch(/^cairn-backup-\d{4}-\d{2}-\d{2}\.json$/);
 });
+
+const EIGHT_A_CSV = [
+  "route_boulder,name,location_name,sector_name,area_name,country_code,date,type,sub_type,rating,project,tries,repeats,difficulty,perceived_hardness,comment,height,recommended,sits",
+  "ROUTE,Eight A Test One,Ghost Kitchen,Main,Kalymnos,GR,2024-08-31 12:00:00,os,,5,0,1,0,6c,0,,25,0,0",
+  "ROUTE,Eight A Test Two,Ghost Kitchen,Main,Kalymnos,GR,2024-09-01 12:00:00,rp,,4,0,3,0,7a+,0,,25,0,0",
+].join("\n");
+
+test("settings: an 8a.nu upload adds to Mountain Project climbs and can be removed", async ({ page }) => {
+  await page.goto("/pyramid?test");
+  await page.evaluate(() =>
+    (window as unknown as { __seedSyntheticClimbs: (s?: string) => Promise<unknown> }).__seedSyntheticClimbs("default"),
+  );
+  // The pyramid's route count, once the climbs have loaded (it reads 0 before).
+  const outdoorRoutes = () => {
+    const count = page.getByTestId("pyramid-count");
+    return count.locator("span");
+  };
+  await page.goto("/pyramid");
+  await expect(outdoorRoutes()).not.toHaveText("0");
+  const before = Number(await outdoorRoutes().textContent());
+
+  await page.goto("/settings");
+  const section = page.getByTestId("settings-8a");
+  await expect(section.getByRole("heading", { name: "8a.nu" })).toBeVisible();
+
+  // Something that isn't an 8a.nu export changes nothing.
+  await page.getByTestId("settings-8a-input").setInputFiles({
+    name: "ticks.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Date,Route,Rating\n2024-01-01,X,5.10a\n"),
+  });
+  await expect(page.getByTestId("settings-8a-error")).toContainText("isn't an 8a.nu logbook export");
+  await expect(page.getByTestId("settings-8a-remove")).toBeDisabled();
+
+  await page.getByTestId("settings-8a-input").setInputFiles({
+    name: "logbook.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(EIGHT_A_CSV),
+  });
+  await expect(page.getByTestId("settings-8a-status")).toHaveText("Imported 2 climbs.");
+  await expect(page.getByTestId("settings-8a-count")).toContainText("2 8a.nu climbs stored.");
+  await page.goto("/pyramid");
+  await expect(outdoorRoutes()).toHaveText(String(before + 2));
+
+  await page.goto("/settings");
+  const remove = page.getByTestId("settings-8a-remove");
+  await remove.click();
+  await expect(remove).toHaveText("Tap to remove");
+  await remove.click();
+  await expect(page.getByTestId("settings-8a-status")).toHaveText("Removed your 8a.nu climbs.");
+  await expect(page.getByTestId("settings-8a-count")).toHaveCount(0);
+  await page.goto("/pyramid");
+  await expect(outdoorRoutes()).toHaveText(String(before));
+
+  await page.goto("/pyramid?test");
+  await page.evaluate(() =>
+    (window as unknown as { __clearSyntheticClimbs: () => Promise<unknown> }).__clearSyntheticClimbs(),
+  );
+});

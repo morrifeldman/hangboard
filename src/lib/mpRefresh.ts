@@ -1,5 +1,5 @@
 import { fetchTickExport, parseOrRefuse } from "./mpFetch";
-import { replaceAllClimbs } from "./climbs";
+import { replaceClimbsFrom } from "./climbs";
 import { MP_URL_KEY } from "./backup";
 import { tickExportUrlFrom } from "./mpAccount";
 
@@ -7,10 +7,10 @@ const LEFT_ALONE = "Your saved climbs were left alone.";
 
 /**
  * Fetch the Mountain Project tick export for `url`, parse it, and replace every
- * stored climb with the result. `url` may be the export URL itself, any link to
- * the user's Mountain Project profile, or their bare user id. The export URL is
- * only remembered when the whole thing succeeds, so a fetch that fails doubles
- * as validation of what the user typed.
+ * stored Mountain Project climb with the result (8a.nu climbs stay). `url` may
+ * be the export URL itself, any link to the user's Mountain Project profile, or
+ * their bare user id. The export URL is only remembered when the whole thing
+ * succeeds, so a fetch that fails doubles as validation of what the user typed.
  *
  * Returns the number of climbs imported.
  */
@@ -24,18 +24,18 @@ export async function refreshFromMountainProject(url: string): Promise<number> {
   }
 
   const climbs = await fetchTickExport(exportUrl, LEFT_ALONE);
-  await replaceAllClimbs(climbs);
+  await replaceClimbsFrom("mp", climbs);
   localStorage.setItem(MP_URL_KEY, exportUrl);
   return climbs.length;
 }
 
 /**
  * Parse a Mountain Project CSV the user picked off disk and replace every
- * stored climb with it. Returns the number of climbs imported.
+ * stored Mountain Project climb with it. Returns the number of climbs imported.
  */
 export async function importClimbsFromFile(file: File): Promise<number> {
   const climbs = parseOrRefuse(await file.text(), ` in "${file.name}"`, LEFT_ALONE);
-  await replaceAllClimbs(climbs);
+  await replaceClimbsFrom("mp", climbs);
   return climbs.length;
 }
 

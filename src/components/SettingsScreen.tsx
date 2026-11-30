@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ScreenHeader } from "./ScreenHeader";
 import { BackupSection } from "./settings/BackupSection";
+import { EightASection } from "./settings/EightASection";
 import { MountainProjectSection } from "./settings/MountainProjectSection";
 import { ReminderSection } from "./settings/ReminderSection";
 
@@ -24,6 +25,10 @@ export function SettingsScreen({ onBack }: Props) {
         />
         <MountainProjectSection
           allowLeaveRef={allowLeaveRef}
+          onClimbsChanged={() => setClimbsVersion((v) => v + 1)}
+        />
+        <EightASection
+          refreshKey={climbsVersion}
           onClimbsChanged={() => setClimbsVersion((v) => v + 1)}
         />
         <ReminderSection />
