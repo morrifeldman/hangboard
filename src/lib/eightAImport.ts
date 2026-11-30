@@ -180,21 +180,3 @@ export function parseEightACSV(csvText: string): ClimbRecord[] {
 
   return climbs;
 }
-
-/** A route's name reduced for matching across sites: case, punctuation and spacing ignored. */
-export function routeMatchKey(name: string): string {
-  return cleanName(name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
-}
-
-/**
- * Drop 8a.nu ticks that Mountain Project already has: same date, same route
- * name. Logging one ascent on both sites would otherwise count it twice.
- */
-export function withoutMountainProjectDuplicates(
-  eightA: ClimbRecord[],
-  mountainProject: ClimbRecord[],
-): { kept: ClimbRecord[]; duplicates: number } {
-  const seen = new Set(mountainProject.map((c) => `${c.date}|${routeMatchKey(c.route)}`));
-  const kept = eightA.filter((c) => !seen.has(`${c.date}|${routeMatchKey(c.route)}`));
-  return { kept, duplicates: eightA.length - kept.length };
-}

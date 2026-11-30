@@ -1,5 +1,6 @@
 import type { ClimbStyle, ClimbType, ClimbSetting, RouteDiscipline } from "../constants/climbGrades";
 import { recordStore, replaceStores } from "./db";
+import { isEightAClimb, visibleClimbs } from "./climbSources";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -37,24 +38,29 @@ const climbs = recordStore<ClimbRecord>("climbs");
 export const saveClimb = climbs.put;
 export const deleteClimb = climbs.remove;
 
-export async function getClimbs(): Promise<ClimbRecord[]> {
+/**
+ * Every stored climb, newest first, including 8a.nu ticks hidden as repeats of
+ * a Mountain Project tick. For backups and imports; screens use `getClimbs`.
+ */
+export async function getStoredClimbs(): Promise<ClimbRecord[]> {
   return (await climbs.allBy("by-date")).reverse(); // newest first
 }
 
-/** True for a tick imported from 8a.nu; everything else came from Mountain Project. */
-export function isEightAClimb(c: ClimbRecord): boolean {
-  return c.source === "8a";
+/** The climbs to show, newest first: 8a.nu repeats of Mountain Project ticks left out. */
+export async function getClimbs(): Promise<ClimbRecord[]> {
+  return visibleClimbs(await getStoredClimbs());
 }
 
 /**
  * Replace every climb from one source with `records`, keeping the other
  * source's climbs. Each import owns its own ticks: a Mountain Project refresh
  * never deletes 8a.nu climbs, and an 8a.nu upload never deletes Mountain
- * Project ones.
+ * Project ones. Repeats across the two are hidden on read (`getClimbs`), not
+ * dropped here, so the order of imports doesn't matter.
  */
 export async function replaceClimbsFrom(source: "mp" | "8a", records: ClimbRecord[]): Promise<void> {
   const fromEightA = source === "8a";
-  const kept = (await getClimbs()).filter((c) => isEightAClimb(c) !== fromEightA);
+  const kept = (await getStoredClimbs()).filter((c) => isEightAClimb(c) !== fromEightA);
   await replaceStores({ climbs: [...kept, ...records] });
 }
 

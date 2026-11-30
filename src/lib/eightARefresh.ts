@@ -1,20 +1,21 @@
-import { getClimbs, isEightAClimb, replaceClimbsFrom } from "./climbs";
-import { hasEightAHeaders, parseEightACSV, withoutMountainProjectDuplicates } from "./eightAImport";
+import { getStoredClimbs, replaceClimbsFrom } from "./climbs";
+import { countMountainProjectDuplicates, isEightAClimb, visibleClimbs } from "./climbSources";
+import { hasEightAHeaders, parseEightACSV } from "./eightAImport";
 
 const LEFT_ALONE = "Your saved climbs were left alone.";
 
 export type EightAImportResult = {
-  /** Ticks now stored from 8a.nu. */
+  /** 8a.nu ticks that show in the app. */
   imported: number;
-  /** Ticks left out because Mountain Project already has them (same day, same route). */
+  /** 8a.nu ticks hidden because Mountain Project has the same ascent (same day, same route). */
   duplicates: number;
 };
 
 /**
- * Parse an 8a.nu logbook CSV and replace every stored 8a.nu climb with it.
- * Mountain Project climbs are kept, and 8a.nu ticks that repeat one of them are
- * skipped. Throws a message the UI can show as-is, having changed nothing, when
- * the file isn't a usable export.
+ * Parse an 8a.nu logbook CSV and replace every stored 8a.nu climb with it,
+ * keeping Mountain Project climbs. Every tick is stored; ones that repeat a
+ * Mountain Project tick are hidden on read. Throws a message the UI can show
+ * as-is, having changed nothing, when the file isn't a usable export.
  */
 export async function importEightAFromFile(file: File): Promise<EightAImportResult> {
   const text = await file.text();
@@ -27,15 +28,25 @@ export async function importEightAFromFile(file: File): Promise<EightAImportResu
   const parsed = parseEightACSV(text);
   if (parsed.length === 0) throw new Error(`No climbs were found in "${file.name}". ${LEFT_ALONE}`);
 
-  const mountainProject = (await getClimbs()).filter((c) => !isEightAClimb(c));
-  const { kept, duplicates } = withoutMountainProjectDuplicates(parsed, mountainProject);
-  await replaceClimbsFrom("8a", kept);
-  return { imported: kept.length, duplicates };
+  const mountainProject = (await getStoredClimbs()).filter((c) => !isEightAClimb(c));
+  const duplicates = countMountainProjectDuplicates(parsed, mountainProject);
+  await replaceClimbsFrom("8a", parsed);
+  return { imported: parsed.length - duplicates, duplicates };
 }
 
-/** How many 8a.nu climbs are stored. */
-export async function countEightAClimbs(): Promise<number> {
-  return (await getClimbs()).filter(isEightAClimb).length;
+export type EightACounts = {
+  /** 8a.nu ticks that show in the app. */
+  shown: number;
+  /** 8a.nu ticks hidden as repeats of Mountain Project ticks. */
+  hidden: number;
+};
+
+/** How many 8a.nu climbs are stored, split into shown and hidden as Mountain Project repeats. */
+export async function countEightAClimbs(): Promise<EightACounts> {
+  const stored = await getStoredClimbs();
+  const all = stored.filter(isEightAClimb).length;
+  const shown = visibleClimbs(stored).filter(isEightAClimb).length;
+  return { shown, hidden: all - shown };
 }
 
 /** Delete every 8a.nu climb, leaving Mountain Project ones. */

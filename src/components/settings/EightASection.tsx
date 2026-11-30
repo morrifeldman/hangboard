@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { countEightAClimbs, importEightAFromFile, removeEightAClimbs } from "../../lib/eightARefresh";
+import type { EightACounts } from "../../lib/eightARefresh";
 import { useLoad } from "../../hooks/useLoad";
 import { useConfirmTap } from "../../hooks/useEditor";
 
@@ -15,7 +16,8 @@ const plural = (n: number) => `${n} climb${n === 1 ? "" : "s"}`;
 export function EightASection({ refreshKey = 0, onClimbsChanged }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(0);
-  const { data: stored } = useLoad<number | null>(countEightAClimbs, null, [refreshKey, version]);
+  const { data: counts } = useLoad<EightACounts | null>(countEightAClimbs, null, [refreshKey, version]);
+  const stored = counts ? counts.shown + counts.hidden : 0;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function EightASection({ refreshKey = 0, onClimbsChanged }: Props) {
       const { imported, duplicates } = await importEightAFromFile(file);
       setStatus(
         `Imported ${plural(imported)}.` +
-          (duplicates > 0 ? ` Skipped ${duplicates} already on Mountain Project.` : ""),
+          (duplicates > 0 ? ` ${duplicates} more already on Mountain Project ${duplicates === 1 ? "is" : "are"} hidden.` : ""),
       );
       changed();
     } catch (err) {
@@ -68,16 +70,25 @@ export function EightASection({ refreshKey = 0, onClimbsChanged }: Props) {
         Add your 8a.nu logbook next to your Mountain Project ticks. French and Font
         grades become YDS and V grades. Each upload{" "}
         <strong className="text-gray-300">replaces your 8a.nu climbs</strong>; Mountain
-        Project climbs are left alone.
+        Project climbs are left alone. An ascent logged on both sites (same day, same
+        route) shows once.
       </p>
       <ol className="text-gray-500 text-xs leading-relaxed list-decimal list-inside">
         <li>On 8a.nu, open your profile and tap the edit (pencil) button</li>
         <li>At the bottom, download Logbook export (CSV)</li>
         <li>Upload that file here</li>
       </ol>
-      {stored !== null && stored > 0 && (
+      {counts && stored > 0 && (
         <p className="text-gray-400 text-sm" data-testid="settings-8a-count">
-          <span className="font-num text-gray-200">{stored}</span> 8a.nu climb{stored === 1 ? "" : "s"} stored.
+          <span className="font-num text-gray-200">{counts.shown}</span> 8a.nu climb
+          {counts.shown === 1 ? "" : "s"}
+          {counts.hidden > 0 && (
+            <>
+              , plus <span className="font-num text-gray-200">{counts.hidden}</span> hidden as already on
+              Mountain Project
+            </>
+          )}
+          .
         </p>
       )}
 

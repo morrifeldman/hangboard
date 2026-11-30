@@ -4,12 +4,9 @@ import {
   eightAStyle,
   hasEightAHeaders,
   parseEightACSV,
-  routeMatchKey,
-  withoutMountainProjectDuplicates,
 } from "../eightAImport";
 import { frenchGrade } from "../climbGradeUtils";
 import { SPORT_GRADES } from "../../constants/climbGrades";
-import type { ClimbRecord } from "../climbs";
 
 const HEADER =
   "route_boulder,name,location_name,sector_name,area_name,country_code,date,type,sub_type,rating,project,tries,repeats,difficulty,perceived_hardness,comment,height,recommended,sits";
@@ -138,33 +135,5 @@ describe("parseEightACSV", () => {
     const [a, b] = parseEightACSV(csv);
     expect(a).toMatchObject({ type: "boulder", grade: "V8", style: "flash" });
     expect(b).toMatchObject({ type: "sport", grade: "5.12c", style: "onsight" });
-  });
-});
-
-describe("withoutMountainProjectDuplicates", () => {
-  const tick = (route: string, date: string): ClimbRecord => ({
-    id: route + date,
-    route,
-    grade: "5.10a",
-    location: "",
-    type: "sport",
-    setting: "outdoor",
-    style: "redpoint",
-    climbs: 1,
-    date,
-    notes: "",
-  });
-
-  it("drops 8a.nu ticks Mountain Project has on the same day", () => {
-    const eightA = [tick("Remember Wadi Rum ***", "2024-08-31"), tick("Other", "2024-08-31")];
-    const mp = [tick("Remember wadi rum", "2024-08-31"), tick("Other", "2024-09-01")];
-    const { kept, duplicates } = withoutMountainProjectDuplicates(eightA, mp);
-    expect(kept.map((c) => c.route)).toEqual(["Other"]);
-    expect(duplicates).toBe(1);
-  });
-
-  it("matches names regardless of case, accents and punctuation", () => {
-    expect(routeMatchKey("La Rambla!")).toBe(routeMatchKey("la rambla"));
-    expect(routeMatchKey("Biographie")).not.toBe(routeMatchKey("Biographie 2"));
   });
 });

@@ -86,7 +86,7 @@ test("settings: an 8a.nu upload adds to Mountain Project climbs and can be remov
     buffer: Buffer.from(EIGHT_A_CSV),
   });
   await expect(page.getByTestId("settings-8a-status")).toHaveText("Imported 2 climbs.");
-  await expect(page.getByTestId("settings-8a-count")).toContainText("2 8a.nu climbs stored.");
+  await expect(page.getByTestId("settings-8a-count")).toHaveText("2 8a.nu climbs.");
   await page.goto("/pyramid");
   await expect(outdoorRoutes()).toHaveText(String(before + 2));
 
@@ -104,4 +104,40 @@ test("settings: an 8a.nu upload adds to Mountain Project climbs and can be remov
   await page.evaluate(() =>
     (window as unknown as { __clearSyntheticClimbs: () => Promise<unknown> }).__clearSyntheticClimbs(),
   );
+});
+
+test("settings: an ascent on both 8a.nu and Mountain Project shows once, whichever was imported first", async ({ page }) => {
+  // Shares "Eight A Test One" on 2024-08-31 with EIGHT_A_CSV.
+  const mpCsv = [
+    "Date,Route,Rating,Notes,URL,Pitches,Location,Style,Lead Style,Route Type",
+    "2024-08-31,Eight A Test One,5.11a,,,1,Greece > Kalymnos > Ghost Kitchen,Lead,Onsight,Sport",
+    "2024-08-30,Mountain Project Only,5.10a,,,1,Greece > Kalymnos > Ghost Kitchen,Lead,Redpoint,Sport",
+  ].join("\n");
+  const upload = (input: string, name: string, csv: string) =>
+    page.locator(input).setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(csv) });
+  const mpInput = '[data-testid="settings-mountain-project"] input[type="file"]';
+  const eightAInput = '[data-testid="settings-8a-input"]';
+  const expectRoutes = async (n: number) => {
+    await page.goto("/pyramid");
+    await expect(page.getByTestId("pyramid-count").locator("span")).toHaveText(String(n));
+    await page.goto("/settings");
+  };
+  const hiddenOne = "1 8a.nu climb, plus 1 hidden as already on Mountain Project.";
+
+  // 8a.nu first, then Mountain Project.
+  await page.goto("/settings");
+  await upload(eightAInput, "logbook.csv", EIGHT_A_CSV);
+  await expect(page.getByTestId("settings-8a-count")).toHaveText("2 8a.nu climbs.");
+  await upload(mpInput, "ticks.csv", mpCsv);
+  await expect(page.getByTestId("settings-mp-status")).toHaveText("Imported 2 climbs.");
+  await expect(page.getByTestId("settings-8a-count")).toHaveText(hiddenOne);
+  await expectRoutes(3);
+
+  // Mountain Project already there, then 8a.nu again: the same result.
+  await upload(eightAInput, "logbook.csv", EIGHT_A_CSV);
+  await expect(page.getByTestId("settings-8a-status")).toHaveText(
+    "Imported 1 climb. 1 more already on Mountain Project is hidden.",
+  );
+  await expect(page.getByTestId("settings-8a-count")).toHaveText(hiddenOne);
+  await expectRoutes(3);
 });
