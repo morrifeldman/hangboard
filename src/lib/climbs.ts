@@ -22,7 +22,12 @@ export type ClimbRecord = {
   stars?: number;
   /** Mountain Project's average star rating (0–4) as of the export, from "Avg Stars". */
   avgStars?: number;
+  /** Where the tick came from. Absent means Mountain Project (every record before 8a.nu import). */
+  source?: ClimbSource;
 };
+
+/** A tick source other than Mountain Project. */
+export type ClimbSource = "8a";
 
 // ─── CRUD ────────────────────────────────────────────────────────────────────
 
@@ -36,8 +41,21 @@ export async function getClimbs(): Promise<ClimbRecord[]> {
   return (await climbs.allBy("by-date")).reverse(); // newest first
 }
 
-export async function replaceAllClimbs(records: ClimbRecord[]): Promise<void> {
-  await replaceStores({ climbs: records });
+/** True for a tick imported from 8a.nu; everything else came from Mountain Project. */
+export function isEightAClimb(c: ClimbRecord): boolean {
+  return c.source === "8a";
+}
+
+/**
+ * Replace every climb from one source with `records`, keeping the other
+ * source's climbs. Each import owns its own ticks: a Mountain Project refresh
+ * never deletes 8a.nu climbs, and an 8a.nu upload never deletes Mountain
+ * Project ones.
+ */
+export async function replaceClimbsFrom(source: "mp" | "8a", records: ClimbRecord[]): Promise<void> {
+  const fromEightA = source === "8a";
+  const kept = (await getClimbs()).filter((c) => isEightAClimb(c) !== fromEightA);
+  await replaceStores({ climbs: [...kept, ...records] });
 }
 
 /** The Mountain Project page for a route: the first of its ticks that has one. */
