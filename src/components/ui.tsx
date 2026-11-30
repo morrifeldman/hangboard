@@ -77,12 +77,15 @@ export function IconToggle({
   onToggle,
   label,
   title,
+  padX = "px-2.5",
   children,
 }: {
   on: boolean;
   onToggle: () => void;
   label: string;
   title?: string;
+  /** Side padding; a crowded header narrows it on small screens. */
+  padX?: string;
   children: ReactNode;
 }) {
   return (
@@ -92,7 +95,7 @@ export function IconToggle({
       aria-pressed={on}
       aria-label={label}
       title={title}
-      className={`px-2.5 py-2 rounded-lg flex items-center text-sm transition-colors ${FOCUS} ${
+      className={`${padX} py-2 rounded-lg flex items-center text-sm transition-colors ${FOCUS} ${
         on ? "bg-accent-500 text-gray-900" : "text-gray-400 hover:text-white hover:bg-gray-700/50"
       }`}
     >

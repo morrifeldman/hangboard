@@ -53,6 +53,7 @@ export function PyramidScreen({
   const scrollRef = useScrollRestore<HTMLElement>("pyramid", climbs.length > 0);
   const [showCounts, setShowCounts] = useState(false);
   const [showSessionCounts, setShowSessionCounts] = useState(false);
+  const [sortByStars, setSortByStars] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
 
   // A friend who is no longer saved: show your own climbs instead.
@@ -122,6 +123,8 @@ export function PyramidScreen({
         onToggleSendsOnly={() => setShowSendsOnly((v) => !v)}
         showSessionCounts={showSessionCounts}
         onToggleSessionCounts={() => setShowSessionCounts((v) => !v)}
+        sortByStars={sortByStars}
+        onToggleSortByStars={() => setSortByStars((v) => !v)}
         discipline={discipline}
         onDiscipline={onDiscipline}
       />
@@ -173,6 +176,7 @@ export function PyramidScreen({
           showSendsOnly={showSendsOnly}
           showCounts={showCounts}
           showSessionCounts={showSessionCounts}
+          sortByStars={sortByStars}
           timeRange={timeRange}
           onClimbClick={openClimb}
           onRefreshClick={handleRefresh}

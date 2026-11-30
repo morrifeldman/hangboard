@@ -88,3 +88,11 @@ export function routeStars(sessions: ClimbRecord[]): { stars?: number; avgStars?
   };
   return { stars: pick("stars"), avgStars: pick("avgStars") };
 }
+
+/**
+ * The rating the pyramid sorts by: yours, or Mountain Project's average when
+ * you haven't rated the route. Undefined when it has neither.
+ */
+export function sortRating(c: Pick<ClimbRecord, "stars" | "avgStars">): number | undefined {
+  return validStars(c.stars) ?? validStars(c.avgStars);
+}

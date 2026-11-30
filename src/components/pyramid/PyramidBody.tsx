@@ -48,7 +48,7 @@ type Props = {
   showCounts: boolean;
   /** When true, the per-tile number shows session count (distinct entries) instead of climb count. */
   showSessionCounts?: boolean;
-  /** `row` is every climb in the tapped grade row, in display order (oldest first). */
+  /** `row` is every climb in the tapped grade row, in display order. */
   onClimbClick: (c: ClimbRecord, row: ClimbRecord[]) => void;
   /** Background utility class for the sticky label gutter; must match parent bg. */
   gutterBgClass?: string;

@@ -12,6 +12,8 @@ type Props = {
   showSendsOnly: boolean;
   showCounts: boolean;
   showSessionCounts: boolean;
+  /** Order each grade row by stars instead of date. */
+  sortByStars: boolean;
   timeRange: [number, number];
   onClimbClick: (c: ClimbRecord, row: ClimbRecord[]) => void;
   /** The empty state's button: pull ticks from Mountain Project. */
@@ -27,6 +29,7 @@ export function PyramidVisualization({
   showSendsOnly,
   showCounts,
   showSessionCounts,
+  sortByStars,
   timeRange,
   onClimbClick,
   onRefreshClick,
@@ -37,7 +40,7 @@ export function PyramidVisualization({
   const finalClimbs = showSendsOnly
     ? deduplicatedClimbs.filter(isLeadSend)
     : deduplicatedClimbs;
-  const pyramidData = buildPyramid(finalClimbs, currentView);
+  const pyramidData = buildPyramid(finalClimbs, currentView, sortByStars ? "stars" : "date");
 
   // Some routes, just none of this kind: older imports have every route as
   // sport, and a refresh is what sorts the trad out of them.

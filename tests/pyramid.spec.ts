@@ -109,6 +109,15 @@ test("pyramid: the All / Sport / Trad toggle narrows the routes and stays in the
   await toggle.click();
   await expect(toggle).toHaveText("All");
   await expect(page).toHaveURL(/\/pyramid$/);
+
+  // Rows sort by stars on demand; date is the default.
+  const stars = page.getByRole("button", { name: "Sort by stars" });
+  await expect(stars).toHaveAttribute("aria-pressed", "false");
+  await stars.click();
+  await expect(stars).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("toggle-caption")).toHaveText("Sorted by stars");
+  await stars.click();
+  await expect(page.getByTestId("toggle-caption")).toHaveText("Sorted by date");
   await toggle.click(); // back to sport
 
   // The choice carries over to the over-time screen.

@@ -34,7 +34,7 @@ export function DisciplineToggle({
       aria-label={`Route type: ${LABEL[value]}`}
       title={`${LABEL[value]} routes — tap for ${LABEL[next].toLowerCase()}`}
       data-testid="discipline-toggle"
-      className={`w-[3.25rem] py-2 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+      className={`w-11 min-[430px]:w-[3.25rem] py-2 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
         on ? "bg-accent-500 text-gray-900" : "text-gray-400 hover:text-white hover:bg-gray-700/50"
       }`}
     >
