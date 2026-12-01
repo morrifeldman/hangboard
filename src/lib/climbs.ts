@@ -1,6 +1,5 @@
 import type { ClimbStyle, ClimbType, ClimbSetting, RouteDiscipline } from "../constants/climbGrades";
 import { recordStore, replaceStores } from "./db";
-import { isEightAClimb, visibleClimbs } from "./climbSources";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -23,12 +22,7 @@ export type ClimbRecord = {
   stars?: number;
   /** Mountain Project's average star rating (0–4) as of the export, from "Avg Stars". */
   avgStars?: number;
-  /** Where the tick came from. Absent means Mountain Project (every record before 8a.nu import). */
-  source?: ClimbSource;
 };
-
-/** A tick source other than Mountain Project. */
-export type ClimbSource = "8a";
 
 // ─── CRUD ────────────────────────────────────────────────────────────────────
 
@@ -38,30 +32,12 @@ const climbs = recordStore<ClimbRecord>("climbs");
 export const saveClimb = climbs.put;
 export const deleteClimb = climbs.remove;
 
-/**
- * Every stored climb, newest first, including 8a.nu ticks hidden as repeats of
- * a Mountain Project tick. For backups and imports; screens use `getClimbs`.
- */
-export async function getStoredClimbs(): Promise<ClimbRecord[]> {
+export async function getClimbs(): Promise<ClimbRecord[]> {
   return (await climbs.allBy("by-date")).reverse(); // newest first
 }
 
-/** The climbs to show, newest first: 8a.nu repeats of Mountain Project ticks left out. */
-export async function getClimbs(): Promise<ClimbRecord[]> {
-  return visibleClimbs(await getStoredClimbs());
-}
-
-/**
- * Replace every climb from one source with `records`, keeping the other
- * source's climbs. Each import owns its own ticks: a Mountain Project refresh
- * never deletes 8a.nu climbs, and an 8a.nu upload never deletes Mountain
- * Project ones. Repeats across the two are hidden on read (`getClimbs`), not
- * dropped here, so the order of imports doesn't matter.
- */
-export async function replaceClimbsFrom(source: "mp" | "8a", records: ClimbRecord[]): Promise<void> {
-  const fromEightA = source === "8a";
-  const kept = (await getStoredClimbs()).filter((c) => isEightAClimb(c) !== fromEightA);
-  await replaceStores({ climbs: [...kept, ...records] });
+export async function replaceAllClimbs(records: ClimbRecord[]): Promise<void> {
+  await replaceStores({ climbs: records });
 }
 
 /** The Mountain Project page for a route: the first of its ticks that has one. */

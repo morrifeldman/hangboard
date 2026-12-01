@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { backupFilename, exportBackup, restoreBackup, validateBackup } from "../../lib/backup";
 import type { BackupFile } from "../../lib/backup";
 import { getSessions } from "../../lib/history";
-import { getStoredClimbs } from "../../lib/climbs";
+import { getClimbs } from "../../lib/climbs";
 import { getNotes } from "../../lib/notes";
 import { useLoad } from "../../hooks/useLoad";
 
@@ -17,7 +17,7 @@ type RestorePending = {
 type Counts = { sessions: number; climbs: number; notes: number };
 
 async function loadCounts(): Promise<Counts> {
-  const [s, c, n] = await Promise.all([getSessions(), getStoredClimbs(), getNotes()]);
+  const [s, c, n] = await Promise.all([getSessions(), getClimbs(), getNotes()]);
   return { sessions: s.length, climbs: c.length, notes: n.length };
 }
 
