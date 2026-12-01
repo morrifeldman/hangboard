@@ -12,7 +12,7 @@ import { LeaveGuardSheet } from "../LeaveGuardSheet";
 import { useLeaveGuard } from "../../hooks/useLeaveGuard";
 
 type Props = {
-  /** Called after an import replaced the stored Mountain Project climbs. */
+  /** Called after an import replaced the stored climbs. */
   onClimbsChanged?: () => void;
   /** Filled with this section's `allowLeave`, so a page reload elsewhere never asks. */
   allowLeaveRef?: MutableRefObject<() => void>;
@@ -88,8 +88,8 @@ export function MountainProjectSection({ onClimbsChanged, allowLeaveRef }: Props
       <h2 className="text-white font-semibold text-base">Mountain Project</h2>
       <p className="text-gray-400 text-sm leading-relaxed">
         Pull your ticks in from Mountain Project. Every import{" "}
-        <strong className="text-gray-300">replaces your Mountain Project climbs</strong>{" "}
-        with what the export contains. Climbs from 8a.nu are kept.
+        <strong className="text-gray-300">replaces all stored climbs</strong> with
+        what the export contains.
       </p>
       <ol className="text-gray-500 text-xs leading-relaxed list-decimal list-inside">
         <li>On Mountain Project, make your ticks public</li>

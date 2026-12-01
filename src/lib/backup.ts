@@ -1,6 +1,6 @@
 import { getSessions } from "./history";
 import type { SessionRecord } from "./history";
-import { getStoredClimbs } from "./climbs";
+import { getClimbs } from "./climbs";
 import type { ClimbRecord } from "./climbs";
 import { getSchedules } from "./schedules";
 import type { ScheduleRecord } from "./schedules";
@@ -195,7 +195,7 @@ export function validateBackup(parsed: unknown): ValidateResult {
 export async function exportBackup(): Promise<BackupFile> {
   const [sessions, climbs, schedules, notes, friends] = await Promise.all([
     getSessions(),
-    getStoredClimbs(),
+    getClimbs(),
     getSchedules(),
     getNotes(),
     getFriends(),
