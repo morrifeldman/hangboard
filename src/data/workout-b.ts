@@ -14,7 +14,7 @@ export const HOLDS_B: HoldDefinition[] = [
     id: "b-jug-20",
     name: "Jug — 20s",
     defaultSet1Weight: 0, defaultSet2Weight: 0, set1Reps: 1, set2Reps: 1,
-    hangSecs: 20, breakSecs: 60, numSets: 2, repsPerSet: 1,
+    hangSecs: 20, breakSecs: 30, numSets: 2, repsPerSet: 1,
     skipProgression: true, warmup: true,
   },
   {
