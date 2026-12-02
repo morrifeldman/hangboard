@@ -19,7 +19,7 @@ describe("warmupVolume", () => {
 
   it("matches the max-hang warm-up plan", () => {
     expect(warmupVolume(plannedReps(byId("b-big-chisel")))).toBe("×3");
-    expect(warmupVolume(plannedReps(byId("b-pullup")))).toBe("×2");
+    expect(warmupVolume(plannedReps(byId("b-jug-20")))).toBe("×2");
     expect(warmupVolume(plannedReps(byId("b-small-hc-wu")))).toBe("×1");
   });
 });

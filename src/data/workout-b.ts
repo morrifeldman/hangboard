@@ -11,10 +11,10 @@ export const HOLDS_B: HoldDefinition[] = [
     skipProgression: true, warmup: true, prepBetweenReps: true,
   },
   {
-    id: "b-pullup",
-    name: "Pull-ups",
+    id: "b-jug-20",
+    name: "Jug — 20s",
     defaultSet1Weight: 0, defaultSet2Weight: 0, set1Reps: 1, set2Reps: 1,
-    isRestOnly: true, breakSecs: 60, numSets: 2,
+    hangSecs: 20, breakSecs: 60, numSets: 2, repsPerSet: 1,
     skipProgression: true, warmup: true,
   },
   {

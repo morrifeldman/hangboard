@@ -210,10 +210,11 @@ describe('advancePhase — HOLDS_B smoke tests', () => {
     expect(next.phase).toBe('resting');
   });
 
-  it('isRestOnly (Pull-ups) prep → break (skips hang)', () => {
-    const s = state({ phase: 'prep', holdIndex: at('b-pullup'), setNumber: 1 });
-    const next = advancePhase(s, HOLDS_B);
-    expect(next.phase).toBe('break');
+  it('20s jug hang: prep → hanging, then hang → break', () => {
+    const prep = state({ phase: 'prep', holdIndex: at('b-jug-20'), setNumber: 1 });
+    expect(advancePhase(prep, HOLDS_B).phase).toBe('hanging');
+    const hang = state({ phase: 'hanging', holdIndex: at('b-jug-20'), setNumber: 1, repIndex: 0 });
+    expect(advancePhase(hang, HOLDS_B).phase).toBe('break');
   });
 
   it('Chisel set2 break → prep set3', () => {
