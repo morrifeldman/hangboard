@@ -8,6 +8,7 @@ import { remainingWorkoutSecs, finishClockTime } from "../lib/workoutTime";
 import { upcomingSet } from "../lib/stateMachine";
 import { isWarmup, numSetsOf } from "../data/holds";
 import { usePhaseClock, useWorkoutDriver } from "../hooks/usePhaseClock";
+import { useKeyboardAvoid } from "../hooks/useKeyboardAvoid";
 
 function fmtTime(s: number): string {
   const t = Math.max(0, Math.round(s));
@@ -56,6 +57,8 @@ export function WorkoutScreen() {
   const [sessionNotes, setSessionNotes] = useState("");
   const [lastHoldNotesOpen, setLastHoldNotesOpen] = useState(false);
   const [workoutNotesOpen, setWorkoutNotesOpen] = useState(false);
+  const scrollerRef = useRef<HTMLElement>(null);
+  const keyboardInset = useKeyboardAvoid(scrollerRef);
 
   // Track fullscreen state
   useEffect(() => {
@@ -332,8 +335,14 @@ export function WorkoutScreen() {
         </div>
       </div>
 
-      <main className={`flex-1 flex flex-col items-center ${phase === "break" ? "justify-start pt-4 pb-4" : "justify-center py-8"}`}>
-        {renderPanel()}
+      {/* Scrolls, so a short phone (or one with the keyboard up for a note) can
+          still reach everything. Auto margins centre the timers without clipping
+          the top when the panel is taller than the screen. */}
+      <main ref={scrollerRef} className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col items-center ${phase === "break" ? "pt-4 pb-4" : "py-8"}`}>
+        <div className={`w-full flex flex-col items-center ${phase === "break" ? "" : "my-auto"}`}>
+          {renderPanel()}
+        </div>
+        {keyboardInset > 0 && <div aria-hidden className="shrink-0" style={{ height: keyboardInset }} />}
       </main>
     </div>
   );
